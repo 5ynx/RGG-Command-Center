@@ -123,9 +123,20 @@ export class GateControl implements OnDestroy {
     if (!cameraType) {
       return [];
     }
+    const intercomLabel = `${intercom?.name || ''} ${intercom?.position || ''}`.toLowerCase();
+    const isSideIntercom = intercomLabel.includes('side');
     const sameSide = this.Gates.filter(
-      (g: any) => String(g?.camera_type || '').toLowerCase() === cameraType
-        && g?.trigger_method !== 'web_relay'
+      (g: any) => {
+        if (String(g?.camera_type || '').toLowerCase() !== cameraType || g?.trigger_method === 'web_relay') {
+          return false;
+        }
+        const gateName = String(g?.CamID || g?.name || '').toLowerCase();
+        // Do not cross-trigger Main Gate LPR from a Side Gate intercom (e.g. Eastern Lagoon)
+        if (isSideIntercom) {
+          return gateName.includes('side');
+        }
+        return !gateName.includes('side');
+      }
     );
     const barriers = sameSide.filter(
       (g: any) => (g?.control_target || g?.target_type) === 'barrier'
