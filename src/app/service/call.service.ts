@@ -1453,6 +1453,14 @@ export class CallService implements OnDestroy {
     return this.http.post<any>(apiUrl, payload);
   }
 
+  getCallVisitorPrefill(payload: {
+    project_id?: any;
+    call_record_id?: any;
+  }): Observable<any> {
+    const apiUrl = `${environment.apiUrl}/rgg/get-call-visitor-prefill`;
+    return this.http.post<any>(apiUrl, payload);
+  }
+
   public rggState: any = 'standby'
   changeState(state: any) {
     this.rggState = state
