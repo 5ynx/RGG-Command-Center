@@ -74,6 +74,36 @@ export class VideoCalls {
     this.isDispatching = false;
     this.isVisitorModalOpen = true;
     this.cdr.detectChanges();
+
+    const projectId = this.ongoingCallRecord?.project_id || this.callService.getActiveProjectId();
+    const callRecordId = this.callService.getActiveCallRecordId();
+    if (projectId || callRecordId) {
+      this.callService.getCallVisitorPrefill({
+        project_id: projectId,
+        call_record_id: callRecordId,
+      }).subscribe({
+        next: (res) => {
+          const prefill = res?.result;
+          if (!prefill) {
+            return;
+          }
+          if (!this.visitorPhone && prefill.contact_number) {
+            this.visitorPhone = prefill.contact_number;
+          }
+          if ((!this.visitorName || this.visitorName === this.ongoingCallRecord?.caller_name) && prefill.visitor_name) {
+            this.visitorName = prefill.visitor_name;
+          }
+          if (!this.visitorVehicle && prefill.vehicle_number) {
+            this.visitorVehicle = prefill.vehicle_number;
+          }
+          if (!this.visitorRemarks && prefill.remarks) {
+            this.visitorRemarks = prefill.remarks;
+          }
+          this.cdr.detectChanges();
+        },
+        error: () => {}
+      });
+    }
   }
 
   closeVisitorModal() {
